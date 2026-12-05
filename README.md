@@ -57,6 +57,28 @@ xiaomi-ax3000t-rd03v2-ssh/
 | **操作端系统** | **Windows 11** (所有版本) / **Windows 10** (1809 及以上版本推荐，系统自带 OpenSSH)<br>*(Linux / macOS 平台亦可直接以终端命令运行 `python3 unlock_ax3000t.py`)* |
 | **Python 版本** | **Python 3.8 ~ 3.12+** (仅依赖系统原生标准库，无需安装任何 pip 第三方模块) |
 | **冲突警示** | 早期联发科芯片版 (MT7981B) 硬件架构完全不同，请使用原版已成熟的 openwrt / xmir-patcher 方案，**切勿将本工具混用！** |
+| **已知问题** | 参见 [issue #1](https://github.com/tanlin2005/xiaomi-ax3000t-rd03v2-ssh/issues/1)：`cab_meshd` 连接槽位释放较慢时，Type-7 可能未送达。v1.1 已按上游硬测值改为 **4 次 × 15 秒退避 + 触发前 15 秒冷却 + 整体重试 2 次**，**尚待真机回归确认**。 |
+
+---
+
+## 🔧 触发可靠性说明（v1.1）
+
+`cab_meshd` 的连接槽位很少，**繁忙时表现为挂起 / `SSLEOFError` 而非拒绝连接**，因此「取凭据」与「发 Type-7」两条连接必须拉开间隔。v1.1 采用与上游 [xiaomi-openwrt-install](https://github.com/ADCDS/xiaomi-openwrt-install)（其 `install.py` 在 RD03v2 2.0.28 实测通过）对齐的参数：
+
+| 参数 | 值 | 作用 |
+| :--- | :--- | :--- |
+| `MESH_TLS_RETRIES` × `MESH_TLS_BACKOFF` | 4 次 × 15 秒 | TLS 握手退避（上游实测需第 4 次、约 45 秒后才成功） |
+| `MESH_SLOT_COOLDOWN` | 15 秒 | 取凭据连接关闭后、触发连接前的冷却 |
+| `TRIGGER_ATTEMPTS` | 2 次 | Type-7 整体重试 |
+
+同时新增两项**触发前门禁**（二者均在一次性 Type-7 之前执行，失败可直接重跑脚本，不会浪费触发机会）：
+
+1. **`netmode` 预检**：非 `0` 直接中止并提示恢复出厂；
+2. **注入回读校验**：`encryption` 字段未命中 2/2 则中止，避免“白发一次 Type-7”。
+
+触发结束后会打印诊断三行：Type-7 是否送达 / 路由器是否发起过 `GET /s` / 最后一次 socket 异常原文，便于一次性定位问题。
+
+> ⚠️ **验证状态**：上述参数与流程已在本地 mock `cab_meshd`（模拟连续 `SSLEOFError` 后成功）验证通过，**但尚未在 RD03v2 真机上回归**。欢迎在 [issue #1](https://github.com/tanlin2005/xiaomi-ax3000t-rd03v2-ssh/issues/1) 反馈实测结果。
 
 ---
 
