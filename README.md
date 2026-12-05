@@ -157,6 +157,17 @@ xiaomi-ax3000t-rd03v2-ssh/
 
 ---
 
+## 📚 延伸阅读
+
+- **[RD03v2 从原厂固件到 OpenWrt 的完整刷写实录](docs/RD03v2-openwrt-flash-report.md)**（由社区贡献者 Cottzz 提供）
+  - 记录取得 root 后的全分区备份、NAND 8-bit ECC 门禁、pivot 与 `sysupgrade` 全流程，附本机硬件事实表；
+  - 内含两个易踩机型专属坑：**8-bit ECC 需显式放行**、`cfg/user/plugin` 卷因 `/data` 挂载报 `Resource busy`；
+  - 文中第一节记录了本次 Type-7 时序问题的现场数据（已修复，详见 [issue #1](https://github.com/tanlin2005/xiaomi-ax3000t-rd03v2-ssh/issues/1)）。
+
+> ⚠️ 只做 SSH 解锁、不换系统的用户看完本文档即可停止；文中刷写章节属进阶操作，风险自负。
+
+---
+
 ## ⚠️ 免责声明
 
 本工具仅供网络设备所有者在自有设备上进行个人技术学习、研究与网络管理测试使用。使用前请仔细阅读相关说明，操作过程中请保持供电稳定。因不当操作或固件版本差异造成的任何潜在风险由使用者自行承担。
